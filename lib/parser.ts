@@ -40,7 +40,7 @@ export const parseMarkdown = (rawMarkdown: string, slug: string): { frontmatter:
         return match ? match[1].trim() : undefined;
     };
     
-    let difficultyStr = data.difficulty || extractTextValue('Level') || extractTextValue('Difficulty');
+    const difficultyStr = data.difficulty || extractTextValue('Level') || extractTextValue('Difficulty');
     let difficulty: "Easy" | "Medium" | "Hard" | "Unknown" = "Unknown";
     
     if (difficultyStr) {

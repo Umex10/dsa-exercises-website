@@ -1,21 +1,22 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Issue, parseMarkdown } from "./parser";
 
-const OWNER = process.env.GITHUB_OWNER || "Umex10";
-const REPO = process.env.GITHUB_REPO || "dsa-exercises";
-const TOKEN = process.env.GITHUB_TOKEN;
+const OWNER = process.env.OWNER || "Umex10";
+const REP = process.env.REP || "dsa-exercises";
+const TK = process.env.TK;
 
 const getHeaders = () => {
     const headers: HeadersInit = {
         "Accept": "application/vnd.github.v3+json",
     };
-    if (TOKEN) {
-        headers["Authorization"] = `Bearer ${TOKEN}`;
+    if (TK) {
+        headers["Authorization"] = `Bearer ${TK}`;
     }
     return headers;
 };
 
 export async function fetchAllIssues(): Promise<Issue[]> {
-    const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents`, {
+    const res = await fetch(`https://api.github.com/repos/${OWNER}/${REP}/contents`, {
         headers: getHeaders(),
         next: { revalidate: 60 }
     });
@@ -39,7 +40,7 @@ export async function fetchAllIssues(): Promise<Issue[]> {
 export async function fetchIssueDetails(slug: string): Promise<Issue | null> {
     try {
         const encodedSlug = encodeURIComponent(slug);
-        const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodedSlug}`, {
+        const res = await fetch(`https://api.github.com/repos/${OWNER}/${REP}/contents/${encodedSlug}`, {
             headers: getHeaders(),
             next: { revalidate: 60 }
         });
