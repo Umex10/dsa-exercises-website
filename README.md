@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DSA Exercises
 
-## Getting Started
+Willkommen zu meinem **DSA (Data Structures & Algorithms) exercises coded by me**! 🚀
 
-First, run the development server:
+Diese Website dient als interaktives Schaufenster für meine gelösten Programmieraufgaben (hauptsächlich von LeetCode und ähnlichen Plattformen).
+
+🔗 **[Hier geht's zur Live-Website](https://dsa-exercises-website.vercel.app)**
+📂 **[Zum Repository der eigentlichen Aufgaben.](https://github.com/Umex10/dsa-exercises)**
+
+## 🎯 Motivation & Ziel
+
+Der Hauptzweck dieses Projekts ist es, meinen Lernfortschritt im Bereich der Algorithmen und Datenstrukturen zu dokumentieren. Gleichzeitig nutze ich diese Plattform, um bei **Bewerbungen und Vorstellungsgesprächen** positiv herauszustechen. 
+
+Es zeigt potenziellen Arbeitgebern:
+1. Dass ich mich kontinuierlich und eigenständig mit den Grundlagen der Informatik und komplexen Problemlösungen befasse.
+2. Dass ich moderne Frontend-Technologien beherrsche, um Daten über APIs dynamisch abzurufen und als vollwertige Webanwendung ansprechend zu präsentieren.
+
+## ✨ Features
+
+- **Automatischer Abruf (GitHub API):** Die Seite zieht sich meine Lösungen, Markdown-Notizen und den geschriebenen Code dynamisch aus meinem GitHub-Repository.
+- **Leistungs-Metriken:** Zu jeder Lösung werden die Laufzeit (Runtime), der Speicherverbrauch (Memory) sowie der Schwierigkeitsgrad der Aufgabe angezeigt.
+- **Saubere Darstellung:** Problembeschreibungen und Lösungsansätze werden dank Markdown-Parsing und Syntax-Highlighting perfekt lesbar im Dark Mode dargestellt.
+- **Responsives Design:** Komplett optimiert für Desktop und Mobile mit Tailwind CSS.
+
+## 🛠️ Tech-Stack
+
+- **Framework:** [Next.js](https://nextjs.org/) (App Directory)
+- **Sprache:** TypeScript
+- **Styling:** [Tailwind CSS](https://tailwindcss.com/)
+- **Inhaltsverarbeitung:** React Markdown & Rehype Raw
+
+## 🚀 Lokal ausführen
+
+Um das Projekt lokal zu starten, kopiere das Repository und installiere alle Abhängigkeiten:
+
+```bash
+npm install
+```
+
+Lege eine `.env.local` Datei im Root-Verzeichnis an, um das GitHub API-Rate-Limit nicht zu überschreiten:
+
+```env
+OWNER="Umex10"
+REPO="dsa-exercises"
+TOKEN="Dein_GitHub_Personal_Access_Token"
+```
+
+Starte danach den Development-Server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Die Anwendung ist nun unter [http://localhost:3000](http://localhost:3000) erreichbar!
