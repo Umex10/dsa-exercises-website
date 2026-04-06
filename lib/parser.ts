@@ -32,38 +32,88 @@ const formatSlug = (slug: string) => {
 export const parseMarkdown = (rawMarkdown: string, slug: string): { frontmatter: IssueFrontmatter; content: string } => {
     // Try to parse gray-matter first
     const { data, content } = matter(rawMarkdown);
+    let cleanedContent = content.trim();
     
-    // Parse plain text attributes from content
-    const extractTextValue = (key: string): string | undefined => {
-        const regex = new RegExp(`^${key}:\\s*(.*)$`, 'im');
-        const match = rawMarkdown.match(regex); // Using rawMarkdown directly in case frontmatter parser messed up
-        return match ? match[1].trim() : undefined;
+    let approach = data.approach || "";
+    let runtime = data.runtime || "";
+    let difficultyStr = data.difficulty || "";
+    let memory = data.memory || "";
+    let leetcodeUrl = data.leetcode_url || "";
+    let dateStr = data.date || "";
+    let titleStr = data.title || "";
+    let tagsStr = data.tags || "";
+
+    // Remove leading H1 title (e.g. "# Anagram") from the markdown body to avoid duplication in UI
+    const titleMatch = cleanedContent.match(/^\s*#\s+(.+)$/m);
+    if (titleMatch) {
+        if (!titleStr) titleStr = titleMatch[1].trim(); // Fallback to this title if no frontmatter title
+        cleanedContent = cleanedContent.replace(titleMatch[0], '');
+    }
+
+    const allKeys = ['Ansatz','Approach','Laufzeit','Runtime','Level','Difficulty','Memory','Speicher','URL','Link','Titel','Title','Themen','Tags','Datum','Date'];
+    const keysRegexStr = allKeys.join('|');
+
+    // Extract function that removes the matched string from the content
+    const extract = (keys: string[]) => {
+        // Find "Key: value" until next "Key:", a newline, or end of line/string
+        const regex = new RegExp(`\\b(?:${keys.join('|')}):\\s*([\\s\\S]*?)(?=(?:\\s*\\b(?:${keysRegexStr}):)|\\n|$)`, 'i');
+        const match = cleanedContent.match(regex);
+        if (match) {
+            cleanedContent = cleanedContent.replace(match[0], ''); // remove from markdown
+            return match[1].trim();
+        }
+        return undefined;
     };
-    
-    const difficultyStr = data.difficulty || extractTextValue('Level') || extractTextValue('Difficulty');
+
+    // Extract all metrics sequentially
+    approach = approach || extract(['Ansatz', 'Approach']) || "";
+    runtime = runtime || extract(['Laufzeit', 'Runtime']) || "Unknown";
+    difficultyStr = difficultyStr || extract(['Level', 'Difficulty']) || "";
+    memory = memory || extract(['Memory', 'Speicher']) || "Unknown";
+    leetcodeUrl = leetcodeUrl || extract(['URL', 'Link']) || "#";
+    dateStr = dateStr || extract(['Datum', 'Date']) || "";
+    titleStr = titleStr || extract(['Titel', 'Title']) || "";
+    tagsStr = tagsStr || extract(['Themen', 'Tags']) || "";
+
+    // Secondary fallback for any remaining metrics that were line-by-line
+    const extractAndRemove = (regexKey: string, assign: (val: string) => void) => {
+        const regex = new RegExp(`^(?:${regexKey}):\\s*(.*)$`, 'im');
+        const match = cleanedContent.match(regex);
+        if (match) {
+            assign(match[1].trim());
+            const globalRegex = new RegExp(`^(?:${regexKey}):\\s*(.*)$`, 'gim');
+            cleanedContent = cleanedContent.replace(globalRegex, '').trim();
+        }
+    };
+
+    if (difficultyStr === "") extractAndRemove('Level|Difficulty', val => difficultyStr = val);
+    if (runtime === "Unknown") extractAndRemove('Laufzeit|Runtime', val => runtime = val);
+    if (memory === "Unknown") extractAndRemove('Memory|Speicher', val => memory = val);
+    if (leetcodeUrl === "#") extractAndRemove('URL|Link', val => leetcodeUrl = val);
+    if (approach === "") extractAndRemove('Ansatz|Approach', val => approach = val);
+
     let difficulty: "Easy" | "Medium" | "Hard" | "Unknown" = "Unknown";
-    
     if (difficultyStr) {
         if (/easy/i.test(difficultyStr)) difficulty = "Easy";
         else if (/medium/i.test(difficultyStr)) difficulty = "Medium";
         else if (/hard/i.test(difficultyStr)) difficulty = "Hard";
     }
 
-    const titleStr = data.title || extractTextValue('Titel') || extractTextValue('Title');
-    const tagsStr = data.tags || extractTextValue('Themen') || extractTextValue('Tags');
     const tagsArray = typeof tagsStr === 'string' ? tagsStr.split(',').map(s=>s.trim()).filter(Boolean) : (Array.isArray(tagsStr) ? tagsStr : []);
+
+    cleanedContent = cleanedContent.replace(/^[\s\r\n]+/, '');
 
     return {
         frontmatter: {
             title: titleStr || formatSlug(slug),
             difficulty,
             tags: tagsArray,
-            runtime: data.runtime || extractTextValue('Laufzeit') || extractTextValue('Runtime') || "Unknown",
-            memory: data.memory || extractTextValue('Memory') || extractTextValue('Speicher') || "Unknown",
-            leetcode_url: data.leetcode_url || extractTextValue('URL') || extractTextValue('Link') || "#",
-            approach: data.approach || extractTextValue('Ansatz') || extractTextValue('Approach') || "",
-            date: data.date || extractTextValue('Datum') || extractTextValue('Date') || "",
+            runtime,
+            memory,
+            leetcode_url: leetcodeUrl,
+            approach,
+            date: dateStr,
         },
-        content,
+        content: cleanedContent,
     };
 };

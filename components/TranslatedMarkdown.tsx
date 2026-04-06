@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState } from "react";
@@ -6,7 +7,7 @@ import rehypeRaw from "rehype-raw";
 import CodeBlock from "@/components/CodeBlock";
 import { Languages, Loader2 } from "lucide-react";
 
-export default function TranslatedMarkdown({ initialContent, issue }: { initialContent: string, issue: any }) {
+export default function TranslatedMarkdown({ initialContent, issue, code }: { initialContent: string, issue: any, code?: string }) {
     const [content, setContent] = useState(initialContent);
     const [translatedContent, setTranslatedContent] = useState<string | null>(null);
     const [currentLang, setCurrentLang] = useState<"de" | "en">("de");
@@ -14,15 +15,12 @@ export default function TranslatedMarkdown({ initialContent, issue }: { initialC
 
     const toggleTranslation = async () => {
         if (currentLang === "en") {
-            // Switch back to German
             setContent(initialContent);
             setCurrentLang("de");
             return;
         }
 
-        // Switch to English
         if (translatedContent) {
-            // Already translated
             setContent(translatedContent);
             setCurrentLang("en");
             return;
@@ -52,17 +50,17 @@ export default function TranslatedMarkdown({ initialContent, issue }: { initialC
     };
 
     return (
-        <div>
-            <div className="mb-6 flex justify-end">
+        <div className="relative">
+            <div className="absolute -top-12 right-0 z-10">
                 <button 
                     onClick={toggleTranslation} 
                     disabled={isTranslating}
-                    className="flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-lg transition-colors font-medium shadow-lg shadow-violet-900/20"
+                    className="flex items-center gap-2 px-3 py-1.5 text-sm bg-slate-800/80 hover:bg-violet-600/90 border border-slate-700/50 hover:border-violet-500/50 disabled:opacity-50 text-slate-300 hover:text-white rounded-full transition-all font-medium backdrop-blur-sm"
                 >
-                    {isTranslating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Languages className="w-4 h-4" />}
+                    {isTranslating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Languages className="w-3.5 h-3.5" />}
                     {isTranslating 
                         ? "Translating..." 
-                        : currentLang === "de" ? "Translate to English" : "Switch to German"}
+                        : currentLang === "de" ? "English" : "Deutsch"}
                 </button>
             </div>
             
@@ -94,6 +92,14 @@ export default function TranslatedMarkdown({ initialContent, issue }: { initialC
                 >
                     {content}
                 </ReactMarkdown>
+                
+                {/* If code exists in separate file but not embedded in markdown, show it */}
+                {code && code.trim() && !content.includes("```") && (
+                    <div className="mt-8">
+                        <h2 className="text-2xl font-bold text-violet-300 mt-12 mb-6 border-b border-slate-800 pb-2">Solution Code</h2>
+                        <CodeBlock code={code} language="java" />
+                    </div>
+                )}
             </div>
         </div>
     );
