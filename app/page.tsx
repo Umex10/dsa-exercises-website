@@ -14,7 +14,7 @@ export default async function Home() {
                         DSA Solutions
                     </h1>
                     <p className="text-xl text-slate-400 max-w-2xl leading-relaxed">
-                        An archive of my LeetCode solutions — documented, {"'running'"} analysis, and runtime stats.
+                        An archive of my LeetCode solutions — documented, {"'running'"} analysis and short notes to remember in each issue.
                     </p>
                 </header>
                 

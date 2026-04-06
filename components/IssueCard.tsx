@@ -1,6 +1,7 @@
 import React from "react";
 import { Issue } from "@/lib/parser";
 import Link from "next/link";
+import { Clock, Cpu, Calendar } from "lucide-react";
 
 export default function IssueCard({ issue }: { issue: Issue }) {
     const { title, difficulty, tags, runtime, memory, date } = issue.frontmatter;
@@ -31,13 +32,30 @@ export default function IssueCard({ issue }: { issue: Issue }) {
                     )}
                 </div>
                 
-                <div className="flex justify-between items-end text-xs text-slate-400 mt-4 border-t border-slate-700 pt-3">
-                    <div className="flex flex-col gap-1">
-                        {runtime && runtime !== "Unknown" && <span>⏱ {runtime}</span>}
-                        {memory && memory !== "Unknown" && <span>💾 {memory}</span>}
-                        {(!runtime || runtime === "Unknown") && (!memory || memory === "Unknown") && <span>⏱/💾 Stats pending</span>}
+                <div className="flex justify-between items-end mt-5 border-t border-slate-700 pt-4">
+                    <div className="flex flex-col gap-2.5">
+                        {runtime && runtime !== "Unknown" && (
+                            <div className="flex items-center text-slate-200 text-sm font-medium">
+                                <Clock className="w-5 h-5 mr-2.5 text-violet-400" />
+                                {runtime}
+                            </div>
+                        )}
+                        {memory && memory !== "Unknown" && (
+                            <div className="flex items-center text-slate-200 text-sm font-medium">
+                                <Cpu className="w-5 h-5 mr-2.5 text-violet-400" />
+                                {memory}
+                            </div>
+                        )}
+                        {(!runtime || runtime === "Unknown") && (!memory || memory === "Unknown") && (
+                            <span className="text-sm text-slate-500 italic">Stats pending</span>
+                        )}
                     </div>
-                    {date && date !== "Unknown date" && <span>📅 {date}</span>}
+                    {date && date !== "Unknown date" && (
+                        <div className="flex items-center text-xs text-slate-500 mb-0.5">
+                            <Calendar className="w-3.5 h-3.5 mr-1.5" />
+                            {date}
+                        </div>
+                    )}
                 </div>
             </div>
         </Link>
