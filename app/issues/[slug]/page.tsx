@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { fetchIssueDetails } from "@/lib/github";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
@@ -42,10 +43,10 @@ export default async function IssuePage({ params }: { params: Promise<{ slug: st
                         <ReactMarkdown
                             rehypePlugins={[rehypeRaw]}
                             components={{
-                                img: ({ node, ...props }) => {
+                                img: ({ node, ...props }: any) => {
                                     // Replace generic relative images with the proxied imageUrl
-                                    const src = props.src?.includes("image.png") && issue.imageUrl ? issue.imageUrl : props.src;
-                                    return <img {...props} src={src} alt={props.alt || "Stat Screenshot"} className="rounded-xl border border-slate-700 my-6 shadow-lg object-contain w-full" />;
+                                    const src = typeof props.src === "string" && props.src.includes("image.png") && issue.imageUrl ? issue.imageUrl : props.src as string;
+                                    return <img {...props} src={src} alt={(props.alt as string) || "Stat Screenshot"} className="rounded-xl border border-slate-700 my-6 shadow-lg object-contain w-full" />;
                                 },
                                 aside: ({ node, ...props }) => (
                                     <aside className="bg-violet-900/30 border-l-4 border-violet-500 p-5 rounded-r-xl my-8 flex flex-col gap-3 shadow-lg shadow-violet-900/20 text-violet-200" {...props} />
@@ -53,7 +54,7 @@ export default async function IssuePage({ params }: { params: Promise<{ slug: st
                                 h1: ({ node, ...props }) => <h1 className="text-3xl font-extrabold text-white mt-10 mb-6" {...props} />,
                                 h2: ({ node, ...props }) => <h2 className="text-2xl font-bold text-violet-300 mt-12 mb-6 border-b border-slate-800 pb-2" {...props} />,
                                 h3: ({ node, ...props }) => <h3 className="text-xl font-bold text-slate-200 mt-8 mb-4" {...props} />,
-                                pre: ({ node, ...props }) => <div className="my-6" {...props} />,
+                                pre: ({ node, ...props }: any) => <div className="my-6" {...props} />,
                                 code: ({ node, className, children, ...props }: any) => {
                                     const match = /language-(\w+)/.exec(className || "");
                                     const isInline = !className?.includes('language-');
