@@ -10,7 +10,13 @@ This website is an interactive showcase of the programming exercises I have solv
 <div align="center">
   <img src="docs/screenshots/dsa-home.jpg" width="100%" alt="DSA Solutions — issue overview with search and difficulty filters"/>
   <br/>
-  <sub>Issue overview — search, difficulty filters and solve count.</sub>
+  <sub>Issue overview — search, difficulty filters and the time/space complexity of every solution.</sub>
+</div>
+
+<div align="center">
+  <img src="docs/screenshots/dsa-detail.jpg" width="100%" alt="A single issue with its approach, notes and Java solution"/>
+  <br/>
+  <sub>A single issue — the approach, my notes and the Java solution, pulled live from the exercises repo.</sub>
 </div>
 
 ## 🎯 Motivation & Goal
