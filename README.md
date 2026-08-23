@@ -19,6 +19,15 @@ This website is an interactive showcase of the programming exercises I have solv
   <sub>A single issue — the approach, my notes and the Java solution, pulled live from the exercises repo.</sub>
 </div>
 
+**On mobile:**
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/mobile/dsa-home.jpg" width="100%" alt="Issue overview on mobile"/></td>
+<td width="50%"><img src="docs/screenshots/mobile/dsa-detail.jpg" width="100%" alt="A single issue on mobile"/></td>
+</tr>
+</table>
+
 ## 🎯 Motivation & Goal
 
 The main purpose of this project is to document my learning progress in algorithms and data structures. At the same time, I use this platform to stand out in **job applications and interviews**.
