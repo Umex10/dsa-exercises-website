@@ -7,6 +7,12 @@ Diese Website dient als interaktives Schaufenster für meine gelösten Programmi
 🔗 **[Hier geht's zur Live-Website](https://dsa-exercises-website.vercel.app)**
 📂 **[Zum Repository der eigentlichen Aufgaben.](https://github.com/Umex10/dsa-exercises)**
 
+<div align="center">
+  <img src="docs/screenshots/dsa-home.jpg" width="100%" alt="DSA Solutions — issue overview with search and difficulty filters"/>
+  <br/>
+  <sub>Issue overview — search, difficulty filters and solve count.</sub>
+</div>
+
 ## 🎯 Motivation & Ziel
 
 Der Hauptzweck dieses Projekts ist es, meinen Lernfortschritt im Bereich der Algorithmen und Datenstrukturen zu dokumentieren. Gleichzeitig nutze ich diese Plattform, um bei **Bewerbungen und Vorstellungsgesprächen** positiv herauszustechen. 
