@@ -50,53 +50,54 @@ export default function TranslatedMarkdown({ initialContent, issue, code }: { in
     };
 
     return (
-        <div className="relative">
-            <div className="absolute -top-12 right-0 z-10">
-                <button 
-                    onClick={toggleTranslation} 
+        <div>
+            <div className="mb-6 flex justify-end">
+                <button
+                    onClick={toggleTranslation}
                     disabled={isTranslating}
-                    className="flex items-center gap-2 px-3 py-1.5 text-sm bg-slate-800/80 hover:bg-violet-600/90 border border-slate-700/50 hover:border-violet-500/50 disabled:opacity-50 text-slate-300 hover:text-white rounded-full transition-all font-medium backdrop-blur-sm"
+                    className="inline-flex items-center gap-2 rounded-md border border-rule bg-white px-3 py-1.5 text-sm font-medium text-muted hover:border-ink hover:text-ink disabled:opacity-60"
                 >
-                    {isTranslating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Languages className="w-3.5 h-3.5" />}
-                    {isTranslating 
-                        ? "Translating..." 
-                        : currentLang === "de" ? "English" : "Deutsch"}
+                    {isTranslating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Languages className="h-3.5 w-3.5" />}
+                    {isTranslating ? "Translating" : currentLang === "de" ? "Read in English" : "Auf Deutsch lesen"}
                 </button>
             </div>
-            
-            <div className="prose prose-invert prose-violet max-w-none">
+
+            <div className="max-w-none leading-relaxed">
                 <ReactMarkdown
                     rehypePlugins={[rehypeRaw]}
                     components={{
                         img: ({ node, ...props }: any) => {
                             const src = typeof props.src === "string" && props.src.includes("image.png") && issue.imageUrl ? issue.imageUrl : props.src as string;
-                            return <img {...props} src={src} alt={(props.alt as string) || "Stat Screenshot"} className="rounded-xl border border-slate-700 my-6 shadow-lg object-contain w-full" />;
+                            return <img {...props} src={src} alt={(props.alt as string) || "LeetCode result"} className="my-6 w-full rounded-md border border-rule object-contain" />;
                         },
                         aside: ({ node, ...props }) => (
-                            <aside className="bg-violet-900/30 border-l-4 border-violet-500 p-5 rounded-r-xl my-8 flex flex-col gap-3 shadow-lg shadow-violet-900/20 text-violet-200" {...props} />
+                            <aside className="my-8 flex flex-col gap-3 border-l-2 border-accepted bg-white py-4 pl-5 pr-4" {...props} />
                         ),
-                        h1: ({ node, ...props }) => <h1 className="text-3xl font-extrabold text-white mt-10 mb-6" {...props} />,
-                        h2: ({ node, ...props }) => <h2 className="text-2xl font-bold text-violet-300 mt-12 mb-6 border-b border-slate-800 pb-2" {...props} />,
-                        h3: ({ node, ...props }) => <h3 className="text-xl font-bold text-slate-200 mt-8 mb-4" {...props} />,
+                        p: ({ node, ...props }) => <p className="my-4" {...props} />,
+                        a: ({ node, ...props }) => <a className="underline decoration-rule underline-offset-4 hover:decoration-ink" {...props} />,
+                        ul: ({ node, ...props }) => <ul className="my-4 list-disc space-y-1 pl-6" {...props} />,
+                        ol: ({ node, ...props }) => <ol className="my-4 list-decimal space-y-1 pl-6" {...props} />,
+                        h1: ({ node, ...props }) => <h2 className="mt-10 mb-4 text-2xl font-semibold" {...props} />,
+                        h2: ({ node, ...props }) => <h2 className="mt-10 mb-4 text-xl font-semibold" {...props} />,
+                        h3: ({ node, ...props }) => <h3 className="mt-8 mb-3 text-lg font-semibold" {...props} />,
                         pre: ({ node, ...props }: any) => <div className="my-6" {...props} />,
                         code: ({ node, className, children, ...props }: any) => {
                             const match = /language-(\w+)/.exec(className || "");
-                            const isInline = !className?.includes('language-');
-                            
+                            const isInline = !className?.includes("language-");
+
                             if (!isInline && match) {
                                 return <CodeBlock code={String(children).replace(/\n$/, "")} language={match[1]} />;
                             }
-                            return <code className={`bg-slate-800 px-1.5 py-0.5 rounded text-violet-300 font-semibold before:hidden after:hidden ${className || ""}`} {...props}>{children}</code>;
+                            return <code className={`rounded bg-rule/60 px-1.5 py-0.5 font-mono text-[0.9em] ${className || ""}`} {...props}>{children}</code>;
                         }
                     }}
                 >
                     {content}
                 </ReactMarkdown>
-                
-                {/* If code exists in separate file but not embedded in markdown, show it */}
+
                 {code && code.trim() && !content.includes("```") && (
                     <div className="mt-8">
-                        <h2 className="text-2xl font-bold text-violet-300 mt-12 mb-6 border-b border-slate-800 pb-2">Solution Code</h2>
+                        <h2 className="mt-10 mb-4 text-xl font-semibold">Solution</h2>
                         <CodeBlock code={code} language="java" />
                     </div>
                 )}

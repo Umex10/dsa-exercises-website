@@ -1,116 +1,97 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { fetchIssueDetails, fetchAllIssues } from "@/lib/github";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import TranslatedMarkdown from "@/components/TranslatedMarkdown";
+
+export const revalidate = 3600;
+
+const levelText: Record<string, string> = {
+    Easy: "text-easy",
+    Medium: "text-medium",
+    Hard: "text-hard",
+};
+
+const known = (v?: string) => (v && v !== "Unknown" && v !== "Unknown date" ? v : "");
+
+export async function generateStaticParams() {
+    const issues = await fetchAllIssues();
+    return issues.map((i) => ({ slug: i.slug }));
+}
 
 export default async function IssuePage({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
     const decodedSlug = decodeURIComponent(slug);
-    
-    // Fetch current issue and all issues (for pagination)
-    const [issue, allIssues] = await Promise.all([
-        fetchIssueDetails(decodedSlug),
-        fetchAllIssues()
-    ]);
-    
+
+    const [issue, allIssues] = await Promise.all([fetchIssueDetails(decodedSlug), fetchAllIssues()]);
     if (!issue) return notFound();
 
-    const currentIndex = allIssues.findIndex(i => i.slug === decodedSlug);
-    const prevIssue = currentIndex > 0 ? allIssues[currentIndex - 1] : null;
-    const nextIssue = currentIndex !== -1 && currentIndex < allIssues.length - 1 ? allIssues[currentIndex + 1] : null;
+    const i = allIssues.findIndex((x) => x.slug === decodedSlug);
+    const prev = i > 0 ? allIssues[i - 1] : null;
+    const next = i !== -1 && i < allIssues.length - 1 ? allIssues[i + 1] : null;
+    const f = issue.frontmatter;
+
+    const facts = [
+        { term: "Level", value: f.difficulty === "Unknown" ? "" : f.difficulty, className: levelText[f.difficulty] },
+        { term: "Approach", value: f.approach },
+        { term: "Time", value: known(f.runtime), mono: true },
+        { term: "Space", value: known(f.memory), mono: true },
+        { term: "Solved", value: known(f.date) },
+    ].filter((x) => x.value);
 
     return (
-        <main className="min-h-screen bg-[#0E0B16] text-slate-200 py-12 px-4">
-            <div className="max-w-5xl mx-auto">
-                <Link href="/" className="inline-flex items-center text-violet-400 hover:text-violet-300 mb-8 transition">
-                    <ArrowLeft className="w-4 h-4 mr-2" /> Back to all issues
+        <main className="flex-1">
+            <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+                <Link href="/" className="text-sm font-medium text-muted hover:text-ink">
+                    All problems
                 </Link>
-                
-                <header className="border-b border-slate-800 pb-8 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                    <div>
-                        <h1 className="text-4xl font-bold text-white mb-4">{issue.frontmatter.title}</h1>
-                        <div className="flex flex-wrap gap-4 items-center">
-                            <span className={`px-3 py-1 text-sm rounded-full font-semibold bg-slate-800 ${
-                                issue.frontmatter.difficulty === "Easy" ? "text-green-400" :
-                                issue.frontmatter.difficulty === "Medium" ? "text-yellow-400" : "text-red-400"
-                            }`}>
-                                {issue.frontmatter.difficulty}
-                            </span>
-                            
-                            <a href={issue.frontmatter.leetcode_url} target="_blank" rel="noopener noreferrer" 
-                               className="flex items-center text-slate-400 hover:text-white transition">
-                                <ExternalLink className="w-4 h-4 mr-1" /> View on LeetCode
-                            </a>
-                        </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-3 shrink-0 self-start md:self-end w-full md:w-auto">
-                        {prevIssue && (
-                            <Link href={`/issues/${prevIssue.slug}`} className="flex flex-col group p-3 rounded-xl bg-slate-800/30 hover:bg-slate-800/60 border border-slate-800 hover:border-slate-700 transition w-full md:w-48">
-                                <span className="text-[10px] text-slate-500 uppercase tracking-widest font-bold group-hover:text-violet-400 mb-1">Vorherige</span>
-                                <span className="flex items-center text-slate-300 font-semibold group-hover:text-white truncate">
-                                    <ArrowLeft className="w-4 h-4 mr-2 text-violet-500 shrink-0" />
-                                    <span className="truncate">{prevIssue.frontmatter.title}</span>
-                                </span>
-                            </Link>
-                        )}
-                        
-                        {nextIssue && (
-                            <Link href={`/issues/${nextIssue.slug}`} className="flex flex-col items-end text-right group p-3 rounded-xl bg-slate-800/30 hover:bg-slate-800/60 border border-slate-800 hover:border-slate-700 transition w-full md:w-48">
-                                <span className="text-[10px] text-slate-500 uppercase tracking-widest font-bold group-hover:text-violet-400 mb-1">Nächste</span>
-                                <span className="flex items-center justify-end text-slate-300 font-semibold group-hover:text-white w-full truncate">
-                                    <span className="truncate">{nextIssue.frontmatter.title}</span>
-                                    <ArrowRight className="w-4 h-4 ml-2 text-violet-500 shrink-0" />
-                                </span>
-                            </Link>
-                        )}
-                    </div>
+
+                <header className="mt-6 border-b border-ink pb-8">
+                    <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{f.title}</h1>
+                    {f.leetcode_url && f.leetcode_url !== "#" && (
+                        <a
+                            href={f.leetcode_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-3 inline-block text-sm font-medium underline decoration-rule underline-offset-4 hover:decoration-ink"
+                        >
+                            Open the problem on LeetCode
+                        </a>
+                    )}
                 </header>
 
-                <div className="flex flex-col lg:flex-row gap-16 items-start">
-                    <div className="flex-1 min-w-0">
-                        {/* Approach Block */}
-                        {issue.frontmatter.approach && (
-                            <div className="bg-slate-800/40 border border-slate-700/60 rounded-2xl mb-12 shadow-lg overflow-hidden">
-                                <div className="p-6 border-l-4 border-l-violet-500 bg-violet-900/10">
-                                    <span className="text-violet-400 font-bold uppercase tracking-wider text-[11px] mb-2 block">Ansatz / Approach</span>
-                                    <p className="text-slate-300 leading-relaxed">{issue.frontmatter.approach}</p>
-                                </div>
-                            </div>
-                        )}
-                        
+                <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_16rem]">
+                    <div className="min-w-0">
                         <TranslatedMarkdown initialContent={issue.content} issue={issue} code={issue.code} />
-                        
                     </div>
-                    
-                    {/* Sticky Sidebar */}
-                    <aside className="hidden lg:block w-80 shrink-0 space-y-6 sticky top-8">
-                        <div className="bg-slate-800/50 rounded-xl p-6 border border-slate-700 shadow-xl backdrop-blur-sm">
-                            <h3 className="text-lg font-bold text-white mb-5 flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                                Leistungsdaten
-                            </h3>
-                            <div className="space-y-4 text-sm">
-                                <div className="flex justify-between border-b border-slate-700/50 pb-3 items-center">
-                                    <span className="text-slate-400 font-medium">Laufzeit / Runtime</span>
-                                    <span className="font-mono text-violet-300 font-semibold bg-violet-900/30 px-2 py-0.5 rounded">{issue.frontmatter.runtime}</span>
+
+                    <aside className="lg:sticky lg:top-8 lg:self-start">
+                        <dl className="divide-y divide-rule border-y border-rule text-sm">
+                            {facts.map((x) => (
+                                <div key={x.term} className="flex justify-between gap-4 py-3">
+                                    <dt className="text-muted">{x.term}</dt>
+                                    <dd className={`text-right font-medium ${x.mono ? "font-mono" : ""} ${x.className ?? ""}`}>
+                                        {x.value}
+                                    </dd>
                                 </div>
-                                <div className="flex justify-between border-b border-slate-700/50 pb-3 items-center">
-                                    <span className="text-slate-400 font-medium">Speicher / Memory</span>
-                                    <span className="font-mono text-violet-300 font-semibold bg-violet-900/30 px-2 py-0.5 rounded">{issue.frontmatter.memory}</span>
-                                </div>
-                                {issue.frontmatter.date && issue.frontmatter.date !== "Unknown date" && (
-                                    <div className="flex justify-between pb-1 items-center">
-                                        <span className="text-slate-400 font-medium">Datum / Solved</span>
-                                        <span className="text-slate-300 font-medium">{issue.frontmatter.date}</span>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
+                            ))}
+                        </dl>
                     </aside>
                 </div>
+
+                <nav className="mt-16 flex flex-col justify-between gap-4 border-t border-rule pt-6 text-sm sm:flex-row" aria-label="More problems">
+                    {prev ? (
+                        <Link href={`/issues/${encodeURIComponent(prev.slug)}`} className="group">
+                            <span className="block text-muted">Previous</span>
+                            <span className="font-semibold group-hover:underline">{prev.frontmatter.title}</span>
+                        </Link>
+                    ) : <span />}
+                    {next && (
+                        <Link href={`/issues/${encodeURIComponent(next.slug)}`} className="group sm:text-right">
+                            <span className="block text-muted">Next</span>
+                            <span className="font-semibold group-hover:underline">{next.frontmatter.title}</span>
+                        </Link>
+                    )}
+                </nav>
             </div>
         </main>
     );

@@ -50,7 +50,7 @@ export const parseMarkdown = (rawMarkdown: string, slug: string): { frontmatter:
         cleanedContent = cleanedContent.replace(titleMatch[0], '');
     }
 
-    const allKeys = ['Ansatz','Approach','Laufzeit','Runtime','Level','Difficulty','Memory','Speicher','URL','Link','Titel','Title','Themen','Tags','Datum','Date'];
+    const allKeys = ['Notes','Notizen','Text','Ansatz','Approach','Laufzeit','Runtime','Level','Difficulty','Memory','Speicher','URL','Link','Titel','Title','Themen','Tags','Datum','Date'];
     const keysRegexStr = allKeys.join('|');
 
     // Extract function that removes the matched string from the content
@@ -65,9 +65,12 @@ export const parseMarkdown = (rawMarkdown: string, slug: string): { frontmatter:
         return undefined;
     };
 
+    // Notion export leftovers: private Notion links are dropped, 'Text' holds the time complexity
+    extract(['Notes', 'Notizen']);
+
     // Extract all metrics sequentially
     approach = approach || extract(['Ansatz', 'Approach']) || "";
-    runtime = runtime || extract(['Laufzeit', 'Runtime']) || "Unknown";
+    runtime = runtime || extract(['Laufzeit', 'Runtime', 'Text']) || "Unknown";
     difficultyStr = difficultyStr || extract(['Level', 'Difficulty']) || "";
     memory = memory || extract(['Memory', 'Speicher']) || "Unknown";
     leetcodeUrl = leetcodeUrl || extract(['URL', 'Link']) || "#";
@@ -87,7 +90,7 @@ export const parseMarkdown = (rawMarkdown: string, slug: string): { frontmatter:
     };
 
     if (difficultyStr === "") extractAndRemove('Level|Difficulty', val => difficultyStr = val);
-    if (runtime === "Unknown") extractAndRemove('Laufzeit|Runtime', val => runtime = val);
+    if (runtime === "Unknown") extractAndRemove('Laufzeit|Runtime|Text', val => runtime = val);
     if (memory === "Unknown") extractAndRemove('Memory|Speicher', val => memory = val);
     if (leetcodeUrl === "#") extractAndRemove('URL|Link', val => leetcodeUrl = val);
     if (approach === "") extractAndRemove('Ansatz|Approach', val => approach = val);
@@ -101,6 +104,9 @@ export const parseMarkdown = (rawMarkdown: string, slug: string): { frontmatter:
 
     const tagsArray = typeof tagsStr === 'string' ? tagsStr.split(',').map(s=>s.trim()).filter(Boolean) : (Array.isArray(tagsStr) ? tagsStr : []);
 
+    // Drop empty note fields left over from the Notion export (e.g. "Nochmal:")
+    cleanedContent = cleanedContent.replace(/^\s*(?:\*\*)?(?:Nochmal|Merksatz):(?:\*\*)?\s*$(?!\n\s*\S)/gim, '');
+    cleanedContent = cleanedContent.replace(/^Nochmal:\s*$/gim, '');
     cleanedContent = cleanedContent.replace(/^[\s\r\n]+/, '');
 
     return {

@@ -9,17 +9,17 @@ export default function CodeBlock({ code, language = "java" }: { code: string, l
         if (!code) return;
         codeToHtml(code, {
             lang: language,
-            theme: "github-dark",
+            theme: "github-light-default",
         }).then(setHtml);
     }, [code, language]);
 
     if (!html) {
-        return <pre className="p-4 bg-slate-800 text-white rounded-xl overflow-x-auto"><code className="language-java">{code}</code></pre>;
+        return <pre className="overflow-x-auto rounded-md border border-rule bg-white p-5 font-mono text-sm"><code className="language-java">{code}</code></pre>;
     }
 
     return (
         <div 
-            className="rounded-xl overflow-hidden border border-slate-700 *:!m-0 *:!bg-slate-800/80 [&>pre]:!p-6 text-sm"
+            className="overflow-hidden rounded-md border border-rule text-sm *:!m-0 *:!bg-white [&>pre]:overflow-x-auto [&>pre]:!p-5 [&_code]:font-mono"
             dangerouslySetInnerHTML={{ __html: html }} 
         />
     );

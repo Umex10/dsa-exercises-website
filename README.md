@@ -1,75 +1,63 @@
-# DSA Exercises
+# LeetCode solutions in Java
 
-Welcome to my **DSA (Data Structures & Algorithms) exercises coded by me**! 🚀
+A small website that turns my [dsa-exercises](https://github.com/Umex10/dsa-exercises) repository into a
+searchable index: **36 LeetCode problems**, each with the approach, time and space complexity, my notes and
+the Java solution.
 
-This website is an interactive showcase of the programming exercises I have solved (mostly from LeetCode and similar platforms).
+**[Open the live site](https://dsa-exercises-website.vercel.app)** &nbsp;|&nbsp;
+[Solutions repository](https://github.com/Umex10/dsa-exercises)
 
-🔗 **[Go to the live website](https://dsa-exercises-website.vercel.app)**
-📂 **[Go to the repository with the actual exercises.](https://github.com/Umex10/dsa-exercises)**
+<img src="docs/screenshots/dsa-home.jpg" width="100%" alt="Index of all solved problems with difficulty breakdown, search and level filter"/>
 
-<div align="center">
-  <img src="docs/screenshots/dsa-home.jpg" width="100%" alt="DSA Solutions — issue overview with search and difficulty filters"/>
-  <br/>
-  <sub>Issue overview — search, difficulty filters and the time/space complexity of every solution.</sub>
-</div>
+## What you can do
 
-<div align="center">
-  <img src="docs/screenshots/dsa-detail.jpg" width="100%" alt="A single issue with its approach, notes and Java solution"/>
-  <br/>
-  <sub>A single issue — the approach, my notes and the Java solution, pulled live from the exercises repo.</sub>
-</div>
+| | |
+|---|---|
+| <img src="docs/screenshots/dsa-detail.jpg" alt="A problem page with approach, complexity and the Java solution"/> | **Read a solution.** Approach, level, time and space complexity next to the full Java code with syntax highlighting. |
+| <img src="docs/screenshots/dsa-detail-english.jpg" alt="The same notes translated to English"/> | **Switch language.** My notes are written in German while I learn; one click translates them to English and keeps code blocks untouched. |
+| <img src="docs/screenshots/mobile/dsa-home.jpg" width="220" alt="Index on mobile"/> <img src="docs/screenshots/mobile/dsa-detail.jpg" width="220" alt="Problem page on mobile"/> | **Search and filter.** Find a problem by name or technique ("two pointers", "stack") and filter by level. Works on phones too. |
 
-**On mobile:**
+## Why
 
-<table>
-<tr>
-<td width="50%"><img src="docs/screenshots/mobile/dsa-home.jpg" width="100%" alt="Issue overview on mobile"/></td>
-<td width="50%"><img src="docs/screenshots/mobile/dsa-detail.jpg" width="100%" alt="A single issue on mobile"/></td>
-</tr>
-</table>
+I practise data structures and algorithms in Java next to my studies and my working-student job. Writing a short
+"Merksatz" (rule of thumb) for every problem makes me explain the idea in my own words. This site makes that
+archive readable for anyone, without opening dozens of folders on GitHub.
 
-## 🎯 Motivation & Goal
+## How it works
 
-The main purpose of this project is to document my learning progress in algorithms and data structures. At the same time, I use this platform to stand out in **job applications and interviews**.
+- **Content lives in a separate repo.** Each problem is a folder with a Markdown note and a `.java` file.
+  The site reads the repository tree with **one** GitHub API call and fetches the files from
+  `raw.githubusercontent.com`, so it stays well under GitHub's rate limit even without a token.
+- **Static generation with hourly revalidation.** Every problem page is pre-rendered at build time
+  (`generateStaticParams`) and refreshed once an hour, so a new solution shows up without a redeploy.
+- **A forgiving parser.** The notes come from a Notion export, so the parser reads both front matter and
+  `Key: value` lines (`Ansatz`, `Laufzeit`, `Level`, …), removes private Notion links and falls back to the
+  latest `*.txt` attempt when a folder has no `.java` file yet.
+- **Translation API route.** `/api/translate` swaps code blocks and HTML for placeholders before sending the
+  text to Google Translate, then restores them and repairs Markdown headings.
 
-It shows potential employers:
-1. That I continuously and independently work on the fundamentals of computer science and complex problem solving.
-2. That I know modern frontend technologies well enough to fetch data dynamically via APIs and present it as a fully-fledged web application.
+## Tech stack
 
-## ✨ Features
+Next.js (App Router, SSG + ISR), TypeScript, Tailwind CSS, react-markdown, Shiki for syntax highlighting.
 
-- **Automatic fetching (GitHub API):** The site pulls my solutions, markdown notes and the written code dynamically from my GitHub repository.
-- **Performance metrics:** Every solution shows the runtime, the memory usage and the difficulty of the exercise.
-- **Clean presentation:** Problem descriptions and solution approaches are perfectly readable in dark mode thanks to markdown parsing and syntax highlighting.
-- **Responsive design:** Fully optimized for desktop and mobile with Tailwind CSS.
-
-## 🛠️ Tech Stack
-
-- **Framework:** [Next.js](https://nextjs.org/) (App Directory)
-- **Language:** TypeScript
-- **Styling:** [Tailwind CSS](https://tailwindcss.com/)
-- **Content processing:** React Markdown & Rehype Raw
-
-## 🚀 Run it locally
-
-To start the project locally, clone the repository and install all dependencies:
+## Run it locally
 
 ```bash
 npm install
-```
-
-Create a `.env.local` file in the root directory so you don't hit the GitHub API rate limit:
-
-```env
-OWNER="Umex10"
-REP="dsa-exercises"
-TK="Your_GitHub_Personal_Access_Token"
-```
-
-Then start the development server:
-
-```bash
 npm run dev
 ```
 
-The application is now available at [http://localhost:3000](http://localhost:3000)!
+Optional `.env.local`:
+
+```env
+OWNER=Umex10          # GitHub user that owns the solutions repo
+REP=dsa-exercises     # repository name
+BRANCH=main
+TK=github_pat_...     # only needed for private repos or very frequent rebuilds
+```
+
+The site runs on [http://localhost:3000](http://localhost:3000).
+
+---
+
+Built by [Umejr Dzinovic](https://github.com/Umex10).

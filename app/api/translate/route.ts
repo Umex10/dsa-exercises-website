@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from 'next/server';
 
 export async function POST(req: Request) {
@@ -59,6 +60,11 @@ export async function POST(req: Request) {
         // Google Translate might add spaces inside our placeholders. 
         // Lets fix `___ CODE_BLOCK_0 ___` back to `___CODE_BLOCK_0___`
         translatedText = translatedText.replace(/___\s*(CODE_BLOCK\_\d+|INLINE_CODE\_\d+|HTML_TAG\_\d+)\s*___/g, '___$1___');
+
+        // Google Translate drops the space after heading hashes and pads bold markers
+        translatedText = translatedText
+            .replace(/^(#{1,6})(?=[^#\s])/gm, '$1 ')
+            .replace(/\*\*\s+([^*\n]+?)\s+\*\*/g, '**$1**');
 
         // 4. Restore everything from placeholders
         placeholders.forEach((value, key) => {
