@@ -23,10 +23,13 @@ export const rawUrl = (path: string) =>
         .join("/")}`;
 
 async function fetchTree(): Promise<TreeEntry[]> {
-    const res = await fetch(
-        `https://api.github.com/repos/${OWNER}/${REP}/git/trees/${BRANCH}?recursive=1`,
-        { headers: apiHeaders(), next: { revalidate: REVALIDATE } },
-    );
+    const url = `https://api.github.com/repos/${OWNER}/${REP}/git/trees/${BRANCH}?recursive=1`;
+    let res = await fetch(url, { headers: apiHeaders(), next: { revalidate: REVALIDATE } });
+    // An expired or revoked token makes GitHub answer 401 even for a public repo; retry without it.
+    if (res.status === 401 && TK) {
+        console.warn("GitHub token rejected, retrying the public repo without it");
+        res = await fetch(url, { headers: { Accept: "application/vnd.github+json" }, next: { revalidate: REVALIDATE } });
+    }
     if (!res.ok) {
         console.error("GitHub tree request failed:", res.status, await res.text());
         return [];
