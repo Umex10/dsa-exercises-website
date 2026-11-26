@@ -55,7 +55,7 @@ export default function TranslatedMarkdown({ initialContent, issue, code }: { in
                 <button
                     onClick={toggleTranslation}
                     disabled={isTranslating}
-                    className="inline-flex items-center gap-2 rounded-md border border-rule bg-white px-3 py-1.5 text-sm font-medium text-muted hover:border-ink hover:text-ink disabled:opacity-60"
+                    className="inline-flex items-center gap-2 rounded-md border border-rule bg-card px-3 py-1.5 text-sm font-medium text-muted hover:border-ink hover:text-ink disabled:opacity-60"
                 >
                     {isTranslating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Languages className="h-3.5 w-3.5" />}
                     {isTranslating ? "Translating" : currentLang === "de" ? "Read in English" : "Auf Deutsch lesen"}
@@ -71,7 +71,7 @@ export default function TranslatedMarkdown({ initialContent, issue, code }: { in
                             return <img {...props} src={src} alt={(props.alt as string) || "LeetCode result"} className="my-6 w-full rounded-md border border-rule object-contain" />;
                         },
                         aside: ({ node, ...props }) => (
-                            <aside className="my-8 flex flex-col gap-3 border-l-2 border-accepted bg-white py-4 pl-5 pr-4" {...props} />
+                            <aside className="my-8 flex flex-col gap-3 border-l-2 border-accepted bg-card py-4 pl-5 pr-4" {...props} />
                         ),
                         p: ({ node, ...props }) => <p className="my-4" {...props} />,
                         a: ({ node, ...props }) => <a className="underline decoration-rule underline-offset-4 hover:decoration-ink" {...props} />,

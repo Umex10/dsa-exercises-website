@@ -29,7 +29,7 @@ export default function FilterBar({ issues }: { issues: Issue[] }) {
     return (
         <section className="mt-14">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <label className="flex flex-1 items-center gap-2 rounded-md border border-rule bg-white px-3 py-2 focus-within:border-ink">
+                <label className="flex flex-1 items-center gap-2 rounded-md border border-rule bg-card px-3 py-2 focus-within:border-ink">
                     <Search className="h-4 w-4 text-muted" aria-hidden />
                     <span className="sr-only">Search problems</span>
                     <input
@@ -39,7 +39,7 @@ export default function FilterBar({ issues }: { issues: Issue[] }) {
                         onChange={(e) => setSearch(e.target.value)}
                     />
                 </label>
-                <div className="flex gap-1 rounded-md border border-rule bg-white p-1" role="group" aria-label="Filter by difficulty">
+                <div className="flex gap-1 rounded-md border border-rule bg-card p-1" role="group" aria-label="Filter by difficulty">
                     {LEVELS.map((d) => (
                         <button
                             key={d}

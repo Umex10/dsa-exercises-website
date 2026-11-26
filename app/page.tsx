@@ -54,7 +54,7 @@ export default async function Home() {
                 )}
 
                 {issues.length === 0 ? (
-                    <p className="mt-16 rounded-md border border-rule bg-white p-6 text-muted">
+                    <p className="mt-16 rounded-md border border-rule bg-card p-6 text-muted">
                         The problem list could not be loaded from GitHub right now. Try again in a few minutes,
                         or browse the solutions directly in the{" "}
                         <a className="text-ink underline" href="https://github.com/Umex10/dsa-exercises">repository</a>.
