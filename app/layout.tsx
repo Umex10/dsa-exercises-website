@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     title: "36 LeetCode problems, solved in Java",
     description: "Every LeetCode problem I have solved, with the approach, complexity and my Java solution.",
     url: "https://dsa-exercises-website.vercel.app",
-    images: [{ url: "https://dsa-exercises-website.vercel.app/og.jpg", width: 1200, height: 630 }],
+    images: [{ url: "https://dsa-exercises-website.vercel.app/og-dark.jpg", width: 1200, height: 630 }],
   },
 };
 
