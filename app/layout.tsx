@@ -17,6 +17,13 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "LeetCode solutions in Java | Umejr Dzinovic",
   description: "Every LeetCode problem I have solved, with the approach, complexity and my Java solution.",
+  metadataBase: new URL("https://dsa-exercises-website.vercel.app"),
+  openGraph: {
+    title: "36 LeetCode problems, solved in Java",
+    description: "Every LeetCode problem I have solved, with the approach, complexity and my Java solution.",
+    url: "https://dsa-exercises-website.vercel.app",
+    images: [{ url: "https://dsa-exercises-website.vercel.app/og.jpg", width: 1200, height: 630 }],
+  },
 };
 
 export default function RootLayout({
